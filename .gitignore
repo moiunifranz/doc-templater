@@ -1,0 +1,67 @@
+# ==============================================================================
+# .gitignore exclusivo para la carpeta de publicación GitHub Pages
+# Protege contra la inclusión accidental de archivos privados o de desarrollo.
+# ==============================================================================
+
+# Documentos de Office, PDF y archivos académicos
+*.docx
+*.doc
+~$*.docx
+~$*.doc
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# Plantillas privadas EDD
+*.edd
+static/default.edd
+
+# Carpetas privadas, pruebas y desarrollo local
+uploads/
+outputs/
+dist/
+build/
+test_output_suite/
+backup_flask_version/
+templates/
+installer/
+app.py
+build*.py
+bundle_webapp.py
+generate_main_web.py
+test_*.py
+
+# Python y caché
+venv/
+venv_intel/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Secretos, variables de entorno y credenciales
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*credentials*
+*secret*
+*token*
+
+# Temporales, logs, sistema operativo e IDEs / IA
+*.tmp
+*.bak
+*.log
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.agents/
+.gemini/
+.antigravity/

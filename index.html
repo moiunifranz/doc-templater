@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unifranz Online | Formateador Profesional</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="static/img/favicon-ms-word.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="static/img/favicon-ms-word.ico">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="static/css/fonts.css">
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- Icons (local) -->
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- COLUMN 1: LEFT SIDEBAR (SETTINGS) -->
+        <!-- SHARED SIDEBAR COMPONENT -->
+<aside class="sidebar-left">
+    <!-- Brand -->
+    <!-- Brand -->
+    <div class="brand"
+        style="display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:15px; padding-left:15px;">
+        <img src="static/img/edtech_icon.svg" alt="EDTech" style="height:54px; width:54px; flex-shrink:0;">
+        <div style="display:flex; flex-direction:column; align-items:flex-start;">
+            <div class="logo-text">
+                <span class="brand-highlight" style="line-height:0.9; font-size:1.8rem;">EDTECH</span>
+                <span class="brand-sub" style="margin-top:2px; font-size:0.75rem;">DOC templater</span>
+            </div>
+            <div class="version" style="margin-top:4px;">v3.6 Pro</div>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <div class="settings-group" style="margin-bottom: 15px;">
+        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:5px;">Plantillas</label>
+        <div style="display:flex; gap:5px;">
+            <button id="importTemplateBtn" class="btn-mini btn-outline" style="flex:1; justify-content:center;"
+                title="Cargar Plantilla">
+                <i class="fa-solid fa-file-import"></i> Cargar
+            </button>
+            <button id="exportTemplateBtn" class="btn-mini btn-outline" style="flex:1; justify-content:center;"
+                title="Guardar Plantilla">
+                <i class="fa-solid fa-file-export"></i> Guardar
+            </button>
+            <input type="file" id="templateInput" accept=".edd" hidden>
+        </div>
+    </div>
+
+    <!-- Document Images (Compact Inline) -->
+    <div class="settings-group">
+        <h3><i class="fa-solid fa-images"></i> Imágenes del Documento</h3>
+        
+        <!-- Orientation Selector for Images -->
+        <div class="orientation-pill-group" style="display:flex; gap:6px; margin-bottom:10px;">
+            <button type="button" class="orient-pill-btn active" id="pillVertical" data-orientation="portrait" style="flex:1; padding:6px 8px; font-size:11px; font-weight:600; border-radius:6px; border:1px solid var(--border-color, rgba(255,255,255,0.15)); background:var(--primary, #5b8fff); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:all 0.2s;">
+                <i class="fa-solid fa-file"></i> Vertical
+            </button>
+            <button type="button" class="orient-pill-btn" id="pillHorizontal" data-orientation="landscape" style="flex:1; padding:6px 8px; font-size:11px; font-weight:600; border-radius:6px; border:1px solid var(--border-color, rgba(255,255,255,0.15)); background:transparent; color:var(--text-muted, #888); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:all 0.2s;">
+                <i class="fa-solid fa-file fa-rotate-90"></i> Horizontal
+            </button>
+        </div>
+
+        <!-- Vertical Images List -->
+        <div class="img-upload-list" id="verticalImagesList">
+            <!-- Portada -->
+            <div class="img-upload-row" id="coverRow" title="Clic para cargar o reemplazar portada">
+                <div class="img-row-icon" style="color:var(--primary)"><i class="fa-regular fa-image"></i></div>
+                <span class="img-row-label">Portada</span>
+                <div class="img-row-thumb" id="coverThumb"></div>
+                <input type="file" id="coverInput" accept="image/*" hidden>
+                <button type="button" class="img-row-btn" id="coverUploadBtn" title="Subir portada">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="coverRemoveBtn" title="Eliminar portada" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="coverMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Encabezado -->
+            <div class="img-upload-row" id="headerRow" title="Clic para cargar o reemplazar encabezado">
+                <div class="img-row-icon" style="color:#5b8fff"><i class="fa-solid fa-angle-up"></i></div>
+                <span class="img-row-label">Encabezado</span>
+                <div class="img-row-thumb" id="headerThumb"></div>
+                <input type="file" id="headerInput" accept="image/*,.emf,.wmf" hidden>
+                <button type="button" class="img-row-btn" id="headerUploadBtn" title="Subir encabezado">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="headerRemoveBtn" title="Eliminar encabezado" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="headerMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Pie de Página -->
+            <div class="img-upload-row" id="footerRow" title="Clic para cargar o reemplazar pie de página">
+                <div class="img-row-icon" style="color:#93b4ff"><i class="fa-solid fa-angle-down"></i></div>
+                <span class="img-row-label">Pie de Página</span>
+                <div class="img-row-thumb" id="footerThumb"></div>
+                <input type="file" id="footerInput" accept="image/*,.emf,.wmf" hidden>
+                <button type="button" class="img-row-btn" id="footerUploadBtn" title="Subir pie de página">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="footerRemoveBtn" title="Eliminar pie de página" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="footerMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Contraportada -->
+            <div class="img-upload-row" id="backpageRow" title="Clic para cargar o reemplazar contraportada">
+                <div class="img-row-icon" style="color:var(--primary)"><i class="fa-regular fa-clone"></i></div>
+                <span class="img-row-label">Contraportada</span>
+                <div class="img-row-thumb" id="backpageThumb"></div>
+                <input type="file" id="backpageInput" accept="image/*" hidden>
+                <button type="button" class="img-row-btn" id="backpageUploadBtn" title="Subir contraportada">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="backpageRemoveBtn" title="Eliminar contraportada" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="backpageMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+        </div>
+
+        <!-- Horizontal Images List -->
+        <div class="img-upload-list" id="horizontalImagesList" style="display:none;">
+            <!-- Portada -->
+            <div class="img-upload-row" id="coverLandRow" title="Clic para cargar o reemplazar portada horizontal">
+                <div class="img-row-icon" style="color:var(--primary)"><i class="fa-regular fa-image fa-rotate-90"></i></div>
+                <span class="img-row-label">Portada</span>
+                <div class="img-row-thumb" id="coverLandThumb"></div>
+                <input type="file" id="coverLandInput" accept="image/*" hidden>
+                <button type="button" class="img-row-btn" id="coverLandUploadBtn" title="Subir portada horizontal">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="coverLandRemoveBtn" title="Eliminar portada horizontal" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="coverLandMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Encabezado -->
+            <div class="img-upload-row" id="headerLandRow" title="Clic para cargar o reemplazar encabezado horizontal">
+                <div class="img-row-icon" style="color:#5b8fff"><i class="fa-solid fa-arrows-left-right"></i></div>
+                <span class="img-row-label">Encabezado</span>
+                <div class="img-row-thumb" id="headerLandThumb"></div>
+                <input type="file" id="headerLandInput" accept="image/*,.emf,.wmf" hidden>
+                <button type="button" class="img-row-btn" id="headerLandUploadBtn" title="Subir encabezado horizontal">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="headerLandRemoveBtn" title="Eliminar encabezado horizontal" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="headerLandMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Pie de Página -->
+            <div class="img-upload-row" id="footerLandRow" title="Clic para cargar o reemplazar pie de página horizontal">
+                <div class="img-row-icon" style="color:#93b4ff"><i class="fa-solid fa-arrows-left-right"></i></div>
+                <span class="img-row-label">Pie de Página</span>
+                <div class="img-row-thumb" id="footerLandThumb"></div>
+                <input type="file" id="footerLandInput" accept="image/*,.emf,.wmf" hidden>
+                <button type="button" class="img-row-btn" id="footerLandUploadBtn" title="Subir pie de página horizontal">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="footerLandRemoveBtn" title="Eliminar pie de página horizontal" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="footerLandMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+
+            <!-- Contraportada -->
+            <div class="img-upload-row" id="backpageLandRow" title="Clic para cargar o reemplazar contraportada horizontal">
+                <div class="img-row-icon" style="color:var(--primary)"><i class="fa-regular fa-clone fa-rotate-90"></i></div>
+                <span class="img-row-label">Contraportada</span>
+                <div class="img-row-thumb" id="backpageLandThumb"></div>
+                <input type="file" id="backpageLandInput" accept="image/*" hidden>
+                <button type="button" class="img-row-btn" id="backpageLandUploadBtn" title="Subir contraportada horizontal">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <button type="button" class="img-row-btn img-row-remove-btn" id="backpageLandRemoveBtn" title="Eliminar contraportada horizontal" style="display:none; color:#ef4444;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="img-slot-meta" id="backpageLandMeta" style="display:none; font-size:10px; color:var(--text-muted); padding:3px 8px 6px 30px; line-height:1.35; margin-top:-3px; margin-bottom:5px; border-bottom:1px dashed var(--border-color, rgba(255,255,255,0.1));">
+                <div class="meta-fname" style="font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div class="meta-dims"></div>
+                <div class="meta-phys" style="color:var(--primary); font-weight:500;"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Orientation Mode -->
+    <div class="settings-group" id="orientationModeGroup">
+        <h3><i class="fa-solid fa-compass-drafting"></i> Orientación</h3>
+        <label class="toggle-row">
+            <span>Detectar orientación automáticamente</span>
+            <input type="checkbox" checked id="autoOrientation">
+            <div class="toggle-switch"></div>
+        </label>
+        <div id="manualOrientationPanel" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color, rgba(255,255,255,0.15));">
+            <div style="font-size:11px; color:var(--text-muted, #888); margin-bottom:6px;">Modo manual forzado:</div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+                    <input type="radio" name="manualOrientation" id="forcePortrait" value="portrait" checked>
+                    <span><i class="fa-solid fa-file"></i> Forzar orientación vertical</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+                    <input type="radio" name="manualOrientation" id="forceLandscape" value="landscape">
+                    <span><i class="fa-solid fa-file fa-rotate-90"></i> Forzar orientación horizontal</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paper Size (Docs Specific - Hidden in Excel via JS or CSS if needed, but keeping for uniformity) -->
+    <div class="settings-group" id="paperSizeGroup">
+        <h3><i class="fa-solid fa-print"></i> Formato de Papel</h3>
+        <div class="paper-selector">
+            <label class="paper-card active" data-value="letter">
+                <div class="icon"><i class="fa-regular fa-file"></i></div>
+                <span class="p-name">CARTA</span>
+                <span class="p-dim">21.6 x 27.9 cm</span>
+            </label>
+            <label class="paper-card" data-value="a4">
+                <div class="icon"><i class="fa-regular fa-file-lines"></i></div>
+                <span class="p-name">A4</span>
+                <span class="p-dim">21.0 x 29.7 cm</span>
+            </label>
+            <label class="paper-card" data-value="legal">
+                <div class="icon"><i class="fa-solid fa-file-contract"></i></div>
+                <span class="p-name">OFICIO</span>
+                <span class="p-dim">21.6 x 35.6 cm</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Toggles -->
+    <div class="settings-group">
+        <h3><i class="fa-solid fa-sliders"></i> Configuración</h3>
+        <label class="toggle-row">
+            <span>Forzar Estilos</span>
+            <input type="checkbox" checked id="forceStyles">
+            <div class="toggle-switch"></div>
+        </label>
+        <label class="toggle-row">
+            <span>OCR Tablas</span>
+            <input type="checkbox" id="cfgOcrTables">
+            <div class="toggle-switch"></div>
+        </label>
+        <label class="toggle-row">
+            <span>Índice</span>
+            <input type="checkbox" id="cfgToc">
+            <div class="toggle-switch"></div>
+        </label>
+        <div id="tesseractStatus" class="tesseract-status" style="display:none;">
+            <span class="tess-dot" id="tessDot"></span>
+            <span id="tessLabel">Verificando...</span>
+        </div>
+    </div>
+
+    <!-- Format Config Button -->
+    <div class="settings-group">
+        <button id="openConfigBtnSidebar" class="btn-select" style="width:100%; justify-content:center;">
+            <i class="fa-solid fa-paintbrush"></i> Configurar Formato
+        </button>
+    </div>
+
+    <!-- Debug Console (collapsible) + Updates -->
+    <div class="settings-group" id="debugConsoleGroup">
+        <div style="display:flex; align-items:center; gap:0;">
+            <h3 id="debugConsoleToggle" style="cursor:pointer; user-select:none; flex:1; margin:0;">
+                <i class="fa-solid fa-terminal"></i> Consola Debug
+                <i class="fa-solid fa-chevron-down" id="debugChevron" style="float:right; font-size:10px; margin-top:4px; transition: transform 0.2s;"></i>
+            </h3>
+            <button id="openUpdatesBtn" style="background:none; border:1px solid rgba(255,255,255,0.1); color:var(--text-muted, #888); cursor:pointer; font-size:10px; padding:3px 8px; border-radius:4px; display:flex; align-items:center; gap:4px; white-space:nowrap; margin-left:6px; transition: all 0.2s;" title="Ver actualizaciones"
+                onmouseover="this.style.borderColor='var(--primary, #5b8fff)';this.style.color='var(--primary, #5b8fff)';"
+                onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='var(--text-muted, #888)';">
+                <i class="fa-solid fa-rocket" style="font-size:9px;"></i> Updates
+            </button>
+        </div>
+        <div id="debugConsoleBody" style="display:none;">
+            <pre id="debugLog" style="background:#1a1a2e; color:#0aff0a; font-family:'JetBrains Mono',monospace; font-size:10px; padding:10px; border-radius:6px; max-height:250px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; margin:0; line-height:1.5;"></pre>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+                <button id="copyDebugBtn" class="btn-mini btn-outline" style="flex:1; justify-content:center;">
+                    <i class="fa-solid fa-copy"></i> Copiar
+                </button>
+                <button id="refreshDebugBtn" class="btn-mini btn-outline" style="flex:1; justify-content:center;">
+                    <i class="fa-solid fa-rotate"></i> Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Créditos -->
+    <div style="padding:10px 14px; margin-top:10px; border-top:1px solid rgba(255,255,255,0.06); font-size:10px; line-height:1.5; color:var(--text-muted, #888);">
+        <div style="margin-bottom:2px;"><strong style="color:var(--text-secondary, #b0b0b0); font-weight:600;">Desarrollo original:</strong> Israel Llanque.</div>
+        <div><strong style="color:var(--text-secondary, #b0b0b0); font-weight:600;">Actualizaciones, mejoras y mantenimiento:</strong> Moises Luna.</div>
+    </div>
+
+    <!-- Updates Modal -->
+    <div id="updatesModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); align-items:center; justify-content:center;">
+        <div style="background:var(--card-bg, #1e1e2e); border:1px solid rgba(255,255,255,0.08); border-radius:10px; width:480px; max-width:92vw; max-height:80vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+            <!-- Header -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-rocket" style="color:var(--primary, #5b8fff); font-size:16px;"></i>
+                    <span style="font-weight:600; font-size:14px; color:var(--text-primary, #e0e0e0);">Actualizaciones</span>
+                </div>
+                <button id="closeUpdatesBtn" style="background:none; border:none; color:var(--text-muted, #888); cursor:pointer; font-size:16px; padding:4px;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Body -->
+            <div style="overflow-y:auto; padding:16px 20px; flex:1;">
+                <!-- Créditos y Autoría -->
+                <div style="margin-bottom:18px; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+                    <div style="font-size:11px; font-weight:700; color:var(--text-primary, #e0e0e0); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-users" style="color:var(--primary, #5b8fff);"></i> Créditos del Proyecto
+                    </div>
+                    <div style="font-size:12px; line-height:1.6; color:var(--text-secondary, #b0b0b0);">
+                        <div style="margin-bottom:4px;">
+                            <strong style="color:var(--text-primary, #e0e0e0);">Desarrollo original:</strong><br>
+                            Israel Llanque.
+                        </div>
+                        <div>
+                            <strong style="color:var(--text-primary, #e0e0e0);">Actualizaciones, mejoras y mantenimiento:</strong><br>
+                            Moises Luna.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- v3.6 (03/12/2026) -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="background:var(--primary, #5b8fff); color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;">v3.6</span>
+                        <span style="color:var(--text-muted, #888); font-size:11px;">03/12/2026</span>
+                    </div>
+                    <ul style="margin:0; padding-left:18px; color:var(--text-secondary, #b0b0b0); font-size:12px; line-height:1.8; list-style:none;">
+                        <li><i class="fa-solid fa-globe" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Preparación de versión web autónoma 100% compatible con GitHub Pages (sin servidor Flask).</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Procesamiento local en navegador (WebAssembly / Pyodide + Pillow + JSZip), detección instantánea de orientación y manejo nativo de plantillas .EDD v1.0 y v1.1.</li>
+                    </ul>
+                </div>
+
+                <!-- v3.6 (27/11/2026) -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="background:rgba(255,255,255,0.1); color:var(--text-secondary, #b0b0b0); font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;">v3.6</span>
+                        <span style="color:var(--text-muted, #888); font-size:11px;">27/11/2026</span>
+                    </div>
+                    <ul style="margin:0; padding-left:18px; color:var(--text-secondary, #b0b0b0); font-size:12px; line-height:1.8; list-style:none;">
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Implementación del soporte para documentos verticales, horizontales y mixtos.</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Ampliación del formato de plantillas EDD a la versión 1.1.</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Incorporación de recursos gráficos independientes para ambas orientaciones.</li>
+                        <li><i class="fa-solid fa-image" style="color:#5b8fff; width:16px; margin-right:4px;"></i> Actualización dinámica de imágenes e invalidación automática de caché al reemplazar recursos.</li>
+                        <li><i class="fa-solid fa-ruler-combined" style="color:#5b8fff; width:16px; margin-right:4px;"></i> Identificación de dimensiones reales (en píxeles y centímetros físicos) y recorte no destructivo de espacios vacíos.</li>
+                        <li><i class="fa-solid fa-sliders" style="color:#5b8fff; width:16px; margin-right:4px;"></i> Cálculo dinámico de márgenes y sincronización exacta entre la vista previa y el procesamiento del documento.</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Corrección del dimensionamiento y posicionamiento de portadas y contraportadas.</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Corrección de encabezados y pies de página institucionales.</li>
+                        <li><i class="fa-solid fa-check-double" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Ajustes de numeración de páginas.</li>
+                        <li><i class="fa-solid fa-sliders" style="color:#5b8fff; width:16px; margin-right:4px;"></i> Protección configurable de márgenes y áreas seguras.</li>
+                        <li><i class="fa-solid fa-check-double" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Mejoras en la distribución de contenido y saltos de sección.</li>
+                        <li><i class="fa-solid fa-table" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Corrección de encabezados y formato interno de tablas.</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Mejoras en la preservación del contenido original de Word.</li>
+                    </ul>
+                </div>
+
+                <!-- v3.6 (6 Abr 2026) -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="background:rgba(255,255,255,0.1); color:var(--text-secondary, #b0b0b0); font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;">v3.6</span>
+                        <span style="color:var(--text-muted, #888); font-size:11px;">6 Abr 2026 — 15:53</span>
+                    </div>
+                    <ul style="margin:0; padding-left:18px; color:var(--text-secondary, #b0b0b0); font-size:12px; line-height:1.8; list-style:none;">
+                        <li><i class="fa-solid fa-bug" style="color:#ff6b6b; width:16px; margin-right:4px;"></i> Corregida numeración de listas que se perdía al convertir</li>
+                        <li><i class="fa-solid fa-bug" style="color:#ff6b6b; width:16px; margin-right:4px;"></i> Corregido reinicio de número de página (1,2→1,2) en secciones</li>
+                        <li><i class="fa-solid fa-check-double" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> [HOTFIX] Erradicación final de páginas en blanco fantasma antes de la contraportada al forzar XML continuo en secciones truncadas</li>
+                        <li><i class="fa-solid fa-bug" style="color:#ff6b6b; width:16px; margin-right:4px;"></i> Corregidos encabezados vacíos en ciertas páginas (diff_first_page)</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Auto-unión de palabras divididas por guión (cons- trucción → construcción)</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Limpieza de encabezados de texto residuales de PDF</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Preservación de numPr al cambiar estilos de encabezado</li>
+                        <li><i class="fa-solid fa-shield-halved" style="color:#4ecdc4; width:16px; margin-right:4px;"></i> Estilos Heading ya no crean definiciones duplicadas</li>
+                    </ul>
+                </div>
+                <!-- v3.5 -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="background:rgba(255,255,255,0.1); color:var(--text-secondary, #b0b0b0); font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;">v3.5</span>
+                        <span style="color:var(--text-muted, #888); font-size:11px;">12 Mar 2026</span>
+                    </div>
+                    <ul style="margin:0; padding-left:18px; color:var(--text-secondary, #b0b0b0); font-size:12px; line-height:1.8; list-style:none;">
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Versión Web con Pyodide (procesamiento en navegador)</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> OCR de tablas con Tesseract.js</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Soporte EMF/WMF para encabezados y pies</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Plantillas .EDD exportables</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Portada con posición y tamaño configurable</li>
+                    </ul>
+                </div>
+                <!-- v3.0 -->
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="background:rgba(255,255,255,0.1); color:var(--text-secondary, #b0b0b0); font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;">v3.0</span>
+                        <span style="color:var(--text-muted, #888); font-size:11px;">Feb 2026</span>
+                    </div>
+                    <ul style="margin:0; padding-left:18px; color:var(--text-secondary, #b0b0b0); font-size:12px; line-height:1.8; list-style:none;">
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> App de escritorio (macOS + Windows)</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Índice automático (TOC) con campo Word</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Detección inteligente de encabezados</li>
+                        <li><i class="fa-solid fa-star" style="color:#ffd93d; width:16px; margin-right:4px;"></i> Formato de tablas avanzado (zebra, bordes)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+        const btn = document.getElementById('openUpdatesBtn');
+        const modal = document.getElementById('updatesModal');
+        const close = document.getElementById('closeUpdatesBtn');
+        if(btn && modal){
+            btn.addEventListener('click', function(){ modal.style.display='flex'; });
+            close.addEventListener('click', function(){ modal.style.display='none'; });
+            modal.addEventListener('click', function(e){ if(e.target===modal) modal.style.display='none'; });
+        }
+    })();
+    </script>
+
+</aside>
+
+        <!-- COLUMN 2: CENTER WORKSPACE (DROP ZONE & LIST) -->
+        <main class="workspace">
+            <div class="workspace-header">
+                <h2>Espacio de Trabajo</h2>
+                <span class="badge">Listo</span>
+            </div>
+
+            <div class="workspace-body">
+                <!-- CENTER STAGE: DROP ZONE -->
+                <div class="hero-zone" id="mainDropZone">
+                    <div class="hero-content">
+                        <i class="fa-solid fa-file-word main-icon"></i>
+                        <h2>Arrastra documentos DOCX aquí</h2>
+                        <p>El sistema aplicará automáticamente el estándar Unifranz Edtech (Fuentes, Tablas,
+                            Encabezados).</p>
+                        <button class="btn-select" onclick="document.getElementById('docInput').click()">
+                            <i class="fa-solid fa-folder-open"></i> Seleccionar Archivos
+                        </button>
+                        <input type="file" id="docInput" multiple accept=".docx" hidden>
+                    </div>
+                </div>
+
+                <!-- QUEUE LIST (Replaces Drop Zone when active) -->
+                <div class="production-queue" id="productionQueue">
+                    <div class="queue-header-actions">
+                        <span style="font-weight: 600; color: var(--text-muted);">
+                            Archivos: <span id="queueCount">0</span>
+                        </span>
+                        <div style="display:flex; gap:10px;">
+                            <button id="addMoreBtn" class="btn-mini btn-outline">
+                                <i class="fa-solid fa-plus"></i> Añadir
+                            </button>
+                            <button id="clearQueueBtn" class="btn-mini btn-outline">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="queue-list" id="queueList">
+                        <!-- JS Items go here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- COLUMN 3: RIGHT SIDEBAR (ACTIONS & LOGS) -->
+        <aside class="sidebar-right">
+            <div class="sidebar-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Exportación</h3>
+            </div>
+
+            <div class="sidebar-right-content">
+
+                <!-- Descarga Automática (WebApp Mode) -->
+                <div class="settings-group">
+                    <h3><i class="fa-solid fa-file-zipper"></i> Descarga Automática</h3>
+                    <div style="font-size:12px; color:var(--text-muted); line-height:1.4;">
+                        Los documentos procesados se descargarán directamente. Si procesas más de un archivo, se empaquetarán en un único archivo <b>.zip</b>.
+                    </div>
+                </div>
+
+                <!-- Nombre de Archivos (Prefix / Suffix) -->
+                <div class="settings-group">
+                    <h3><i class="fa-solid fa-pen-nib"></i> Nombre de Archivos</h3>
+                    <div class="prefix-suffix-grid">
+                        <div class="input-group">
+                            <label>Prefijo</label>
+                            <input type="text" id="filePrefix" value="FORMAT_" placeholder="ej: FORMAT_"
+                                class="export-text-input">
+                        </div>
+                        <div class="input-group">
+                            <label>Sufijo</label>
+                            <input type="text" id="fileSuffix" value="" placeholder="ej: _final"
+                                class="export-text-input">
+                        </div>
+                    </div>
+                    <div class="name-preview" id="namePreview">
+                        <i class="fa-solid fa-eye"></i>
+                        <span id="namePreviewText">FORMAT_documento.docx</span>
+                    </div>
+                </div>
+
+                <!-- Formato de Exportación -->
+                <div class="settings-group">
+                    <h3><i class="fa-solid fa-file-export"></i> Formato de Exportación</h3>
+                    <div class="format-selector" id="formatSelector">
+                        <button class="format-btn active" data-format="docx" title="Solo Word">
+                            <i class="fa-solid fa-file-word"></i>
+                            <span>DOCX</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Post-Process Result -->
+                <div id="globalActions" class="export-result" style="display:none;">
+                    <div class="export-result-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h4>¡Proceso Finalizado!</h4>
+                    <p id="exportResultSummary">Archivos guardados correctamente.</p>
+                    <div class="export-result-path" id="exportResultPath"></div>
+                </div>
+
+            </div>
+
+            <!-- Process Button (pinned bottom) -->
+            <div class="sidebar-right-footer">
+                <button id="processBtn" class="btn-primary" disabled
+                    style="width:100%; justify-content:center; height:50px;">
+                    <span>INICIAR PROCESO</span>
+                    <i class="fa-solid fa-play"></i>
+                </button>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- ADVANCED CONFIG MODAL -->
+    <!-- ADVANCED CONFIG MODAL -->
+<div id="configModal" class="config-modal-overlay">
+    <div class="config-window">
+        <div class="config-header">
+            <span class="config-title"><i class="fa-solid fa-sliders"></i> Configurar Formato</span>
+            <button id="closeConfigBtn" class="btn-close-config"><i class="fa-solid fa-times"></i></button>
+        </div>
+
+        <!-- TABS -->
+        <div class="config-tabs">
+            <button class="tab-btn active" data-tab="tab-general">General</button>
+            <button class="tab-btn" data-tab="tab-cover">Portada</button>
+            <button class="tab-btn" data-tab="tab-toc" id="tabTocBtn" disabled>Índice</button>
+            <button class="tab-btn" data-tab="tab-headings">Títulos</button>
+            <button class="tab-btn" data-tab="tab-tables">Tablas</button>
+            <button class="tab-btn" data-tab="tab-pagenum">Numeración</button>
+            <button class="tab-btn" data-tab="tab-margins">Márgenes</button>
+        </div>
+
+        <div class="config-body">
+
+            <!-- TAB: GENERAL -->
+            <div id="tab-general" class="tab-content">
+
+                <!-- Fuente Principal -->
+                <div class="heading-card" style="border-left-color:#2c6eff;">
+                    <div class="heading-card-label" style="color:#2c6eff;">
+                        <i class="fa-solid fa-font"></i> Tipografía del Documento
+                        <span class="heading-card-hint">Cuerpo de texto principal</span>
+                    </div>
+                    <div class="input-group">
+                        <label>Fuente Principal</label>
+                        <select id="cfgFont">
+                            <option value="Calibri">Calibri (Estándar)</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Roboto">Roboto</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Garamond">Garamond</option>
+                        </select>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Tamaño Base (pt)</label>
+                            <input type="number" id="cfgFontSize" value="11" min="8" max="16">
+                        </div>
+                        <div class="input-group">
+                            <label>Espaciado de Línea</label>
+                            <select id="cfgLineSpacing">
+                                <option value="1.0">Sencillo (1.0)</option>
+                                <option value="1.15" selected>1.15</option>
+                                <option value="1.5">1.5</option>
+                                <option value="2.0">Doble (2.0)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Alineación de Párrafo</label>
+                        <select id="cfgTextAlignment">
+                            <option value="left" selected>Izquierda</option>
+                            <option value="center">Centrado</option>
+                            <option value="right">Derecha</option>
+                            <option value="justify">Justificado</option>
+                            <option value="distribute">Distribuido (uniforme)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Hipervínculos -->
+                <div class="heading-card" style="border-left-color:#93b4ff;">
+                    <div class="heading-card-label" style="color:#93b4ff;">
+                        <i class="fa-solid fa-link"></i> Hipervínculos
+                    </div>
+                    <div class="input-group">
+                        <label>Color de Hipervínculos</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgLinkColor" value="#0563C1">
+                            <input type="text" id="cfgLinkColorHex" value="#0563C1" class="hex-input" maxlength="7">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: PORTADA -->
+            <div id="tab-cover" class="tab-content hidden-tab">
+
+                <div class="cover-preview-layout">
+
+                    <!-- LEFT: Controls -->
+                    <div class="cover-controls-col">
+
+                        <!-- Fuente & Tamaño -->
+                        <div class="heading-card" style="border-left-color:#2c6eff;">
+                            <div class="heading-card-label" style="color:#2c6eff;">
+                                <i class="fa-regular fa-image"></i> Título en Portada
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label>Fuente</label>
+                                    <select id="cfgCoverFont">
+                                        <option value="Calibri">Calibri</option>
+                                        <option value="Arial">Arial</option>
+                                        <option value="Times New Roman">Times New Roman</option>
+                                        <option value="Georgia">Georgia</option>
+                                        <option value="Garamond">Garamond</option>
+                                        <option value="Montserrat">Montserrat</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Tamaño (pt)</label>
+                                    <input type="number" id="cfgCoverFontSize" value="36" min="20" max="72">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Color & Alineación -->
+                        <div class="heading-card" style="border-left-color:#5b8fff;">
+                            <div class="heading-card-label" style="color:#5b8fff;">
+                                <i class="fa-solid fa-palette"></i> Estilo Visual
+                            </div>
+                            <div class="grid-2">
+                                <div class="input-group">
+                                    <label>Color</label>
+                                    <div class="color-picker-row">
+                                        <input type="color" id="cfgCoverColor" value="#000000">
+                                        <input type="text" id="cfgCoverColorHex" value="#000000" class="hex-input"
+                                            maxlength="7">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label>Alineación</label>
+                                    <select id="cfgCoverAlign">
+                                        <option value="center" selected>Centrado</option>
+                                        <option value="left">Izquierda</option>
+                                        <option value="right">Derecha</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:16px; margin-top:8px;">
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="cfgCoverBold" checked>
+                                    <label for="cfgCoverBold">Negrita</label>
+                                </div>
+                                <div class="checkbox-row">
+                                    <input type="checkbox" id="cfgCoverItalic">
+                                    <label for="cfgCoverItalic">Cursiva</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Posición y Dimensiones con selector de orientación -->
+                        <div class="heading-card" style="border-left-color:#93b4ff;">
+                            <div class="heading-card-label" style="color:#93b4ff; display:flex; justify-content:space-between; align-items:center;">
+                                <span><i class="fa-solid fa-up-down-left-right"></i> Posición y Tamaño</span>
+                                <span class="heading-card-hint">Por orientación</span>
+                            </div>
+
+                            <!-- Sub-tabs para posición de portada -->
+                            <div style="display:flex; gap:6px; margin: 10px 0;">
+                                <button type="button" class="btn-mini subtab-cover-btn active" id="btnCoverPosVert" style="flex:1; justify-content:center; padding:4px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid var(--border-color); background:var(--primary, #5b8fff); color:#fff; cursor:pointer;">
+                                    <i class="fa-solid fa-file"></i> Vertical
+                                </button>
+                                <button type="button" class="btn-mini subtab-cover-btn" id="btnCoverPosLand" style="flex:1; justify-content:center; padding:4px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid var(--border-color); background:transparent; color:var(--text-muted); cursor:pointer;">
+                                    <i class="fa-solid fa-file fa-rotate-90"></i> Horizontal
+                                </button>
+                            </div>
+
+                            <!-- Controles Vertical -->
+                            <div id="coverPosVerticalControls">
+                                <div class="input-group">
+                                    <label>Posición Vertical: <strong id="coverPosYLabel">55</strong>%</label>
+                                    <input type="range" id="cfgCoverPosY" min="10" max="90" value="55"
+                                        class="cover-pos-slider">
+                                </div>
+                                <div class="input-group" style="margin-top:8px;">
+                                    <label>Posición Horizontal: <strong id="coverPosXLabel">50</strong>%</label>
+                                    <input type="range" id="cfgCoverPosX" min="10" max="90" value="50"
+                                        class="cover-pos-slider">
+                                </div>
+                                <div class="input-group" style="margin-top:8px;">
+                                    <label>Ancho del Título: <strong id="coverWidthLabel">80</strong>%</label>
+                                    <input type="range" id="cfgCoverWidth" min="40" max="100" value="80"
+                                        class="cover-pos-slider">
+                                </div>
+                            </div>
+
+                            <!-- Controles Horizontal -->
+                            <div id="coverPosHorizontalControls" style="display:none;">
+                                <div class="input-group">
+                                    <label>Posición Vertical (H): <strong id="coverPosYLandLabel">50</strong>%</label>
+                                    <input type="range" id="cfgCoverPosYLand" min="10" max="90" value="50"
+                                        class="cover-pos-slider">
+                                </div>
+                                <div class="input-group" style="margin-top:8px;">
+                                    <label>Posición Horizontal (H): <strong id="coverPosXLandLabel">50</strong>%</label>
+                                    <input type="range" id="cfgCoverPosXLand" min="10" max="90" value="50"
+                                        class="cover-pos-slider">
+                                </div>
+                                <div class="input-group" style="margin-top:8px;">
+                                    <label>Ancho del Título (H): <strong id="coverWidthLandLabel">80</strong>%</label>
+                                    <input type="range" id="cfgCoverWidthLand" min="40" max="100" value="80"
+                                        class="cover-pos-slider">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT: Mini Preview -->
+                    <div class="cover-preview-col">
+                        <div class="cover-preview-label">Vista Previa</div>
+                        <div class="cover-mini-preview" id="coverMiniPreview">
+                            <!-- Cover image bg (set dynamically) -->
+                            <div class="cover-preview-bg" id="coverPreviewBg"></div>
+                            <!-- Guide line -->
+                            <div class="cover-preview-guide" id="coverPreviewGuide"></div>
+                            <!-- Draggable Title -->
+                            <div class="cover-preview-title" id="coverPreviewTitle">Título de Ejemplo</div>
+                            <!-- Margin indicators -->
+                            <div class="cover-preview-margin cover-preview-margin-top"></div>
+                            <div class="cover-preview-margin cover-preview-margin-bottom"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TAB: ÍNDICE -->
+            <div id="tab-toc" class="tab-content hidden-tab">
+
+                <!-- Título del Índice -->
+                <div class="heading-card" style="border-left-color:#2c6eff;">
+                    <div class="heading-card-label" style="color:#2c6eff;">
+                        <i class="fa-solid fa-list-ol"></i> Encabezado del Índice
+                        <span class="heading-card-hint">Título que aparece arriba de la tabla de contenidos</span>
+                    </div>
+                    <div class="input-group">
+                        <label>Texto del Título</label>
+                        <input type="text" id="cfgTocTitle" value="ÍNDICE" placeholder="ÍNDICE">
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Tamaño (pt)</label>
+                            <input type="number" id="cfgTocTitleSize" value="18" min="12" max="36">
+                        </div>
+                        <div class="input-group">
+                            <label>Color del Título</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgTocTitleColor" value="#000000">
+                                <input type="text" id="cfgTocTitleColorHex" value="#000000" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:16px; margin-top:6px;">
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="cfgTocTitleBold" checked>
+                            <label for="cfgTocTitleBold">Negrita</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="cfgTocTitleItalic">
+                            <label for="cfgTocTitleItalic">Cursiva</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estilo y Estructura -->
+                <div class="heading-card" style="border-left-color:#5b8fff;">
+                    <div class="heading-card-label" style="color:#5b8fff;">
+                        <i class="fa-solid fa-palette"></i> Estilo del Índice
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Estilo</label>
+                            <select id="cfgTocStyle">
+                                <option value="dotted" selected>Punteado (estándar)</option>
+                                <option value="classic">Clásico (sin puntos)</option>
+                                <option value="modern">Moderno (minimalista)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Profundidad</label>
+                            <select id="cfgTocDepth">
+                                <option value="1">Solo Heading 1</option>
+                                <option value="2" selected>H1 + H2</option>
+                                <option value="3">H1 + H2 + H3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colores de Entradas -->
+                <div class="heading-card" style="border-left-color:#93b4ff;">
+                    <div class="heading-card-label" style="color:#93b4ff;">
+                        <i class="fa-solid fa-swatchbook"></i> Colores de Entradas
+                        <span class="heading-card-hint">Personaliza los colores de texto y números de página</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Texto de Entradas</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgTocEntryColor" value="#000000">
+                                <input type="text" id="cfgTocEntryColorHex" value="#000000" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Nro. de Página</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgTocPageColor" value="#000000">
+                                <input type="text" id="cfgTocPageColorHex" value="#000000" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Color del Separador / Puntos</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgTocLeaderColor" value="#999999">
+                            <input type="text" id="cfgTocLeaderColorHex" value="#999999" class="hex-input"
+                                maxlength="7">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: HEADINGS -->
+            <div id="tab-headings" class="tab-content hidden-tab">
+
+                <!-- Título del Documento (primera oración del doc original) -->
+                <div class="heading-card" style="border-left-color: #2c6eff;">
+                    <div class="heading-card-label" style="color:#2c6eff;">
+                        <i class="fa-solid fa-heading"></i> Título del Documento
+                        <span class="heading-card-hint">Primera línea del documento original</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Fuente</label>
+                            <select id="cfgDocTitleFont">
+                                <option value="">← Usar fuente principal</option>
+                                <option value="Calibri">Calibri</option>
+                                <option value="Arial">Arial</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Georgia">Georgia</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Tamaño (pt)</label>
+                            <input type="number" id="cfgDocTitleSize" value="18" min="10" max="48">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Color</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgDocTitleColor" value="#000000">
+                                <input type="text" id="cfgDocTitleColorHex" value="#000000" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Alineación</label>
+                            <select id="cfgDocTitleAlign">
+                                <option value="left" selected>Izquierda</option>
+                                <option value="center">Centrado</option>
+                                <option value="justify">Justificado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:16px; margin-top:6px;">
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="cfgDocTitleBold" checked>
+                            <label for="cfgDocTitleBold">Negrita</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="cfgDocTitleItalic">
+                            <label for="cfgDocTitleItalic">Cursiva</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- H1 -->
+                <div class="heading-card" style="border-left-color: #5b8fff;">
+                    <div class="heading-card-label" style="color:#5b8fff;">
+                        <i class="fa-solid fa-h"></i> Títulos de Sección
+                        <span class="heading-card-hint">Heading 1 / Numerados (ej: 1. Título)</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Tamaño (pt)</label>
+                            <input type="number" id="cfgH1Size" value="16" min="10" max="36">
+                        </div>
+                        <div class="input-group">
+                            <label>Color</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgH1Color" value="#000000">
+                                <input type="text" id="cfgH1ColorHex" value="#000000" class="hex-input" maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cfgH1Bold" checked>
+                        <label for="cfgH1Bold">Negrita</label>
+                    </div>
+                </div>
+
+                <!-- H2 -->
+                <div class="heading-card" style="border-left-color: #93b4ff;">
+                    <div class="heading-card-label" style="color:#93b4ff;">
+                        <i class="fa-solid fa-h"></i><span
+                            style="font-size:9px;vertical-align:super;margin-left:1px">2</span> Subtítulos
+                        <span class="heading-card-hint">Heading 2 / Bold cortos</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Tamaño (pt)</label>
+                            <input type="number" id="cfgH2Size" value="13" min="10" max="28">
+                        </div>
+                        <div class="input-group">
+                            <label>Color</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgH2Color" value="#2c6eff">
+                                <input type="text" id="cfgH2ColorHex" value="#2c6eff" class="hex-input" maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cfgH2Bold" checked>
+                        <label for="cfgH2Bold">Negrita</label>
+                    </div>
+                </div>
+
+                <!-- H3 -->
+                <div class="heading-card" style="border-left-color: #bdd0ff;">
+                    <div class="heading-card-label" style="color:#bdd0ff;">
+                        <i class="fa-solid fa-h"></i><span
+                            style="font-size:9px;vertical-align:super;margin-left:1px">3</span> Sub-subtítulos
+                        <span class="heading-card-hint">Heading 3 / Numerados (ej: 3.1.1 Detalle)</span>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Tamaño (pt)</label>
+                            <input type="number" id="cfgH3Size" value="12" min="8" max="24">
+                        </div>
+                        <div class="input-group">
+                            <label>Color</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgH3Color" value="#555555">
+                                <input type="text" id="cfgH3ColorHex" value="#555555" class="hex-input" maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cfgH3Bold" checked>
+                        <label for="cfgH3Bold">Negrita</label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: NUMERACIÓN DE PÁGINAS -->
+            <div id="tab-pagenum" class="tab-content hidden-tab">
+
+                <!-- Activar / Desactivar -->
+                <div class="heading-card" style="border-left-color:#2c6eff;">
+                    <div class="heading-card-label" style="color:#2c6eff;">
+                        <i class="fa-solid fa-hashtag"></i> Numeración de Páginas
+                        <span class="heading-card-hint">No aplica a portada ni contraportada</span>
+                    </div>
+                    <div class="checkbox-row" style="margin-bottom:10px;">
+                        <input type="checkbox" id="cfgPageNumEnabled" checked>
+                        <label for="cfgPageNumEnabled">Activar numeración de páginas</label>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Estilo</label>
+                            <select id="cfgPageNumStyle">
+                                <option value="arabic" selected>Arábigo (1, 2, 3…)</option>
+                                <option value="roman_lower">Romano min. (i, ii, iii…)</option>
+                                <option value="roman_upper">Romano may. (I, II, III…)</option>
+                                <option value="letter_lower">Letras min. (a, b, c…)</option>
+                                <option value="letter_upper">Letras may. (A, B, C…)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Posición</label>
+                            <select id="cfgPageNumPosition">
+                                <option value="center" selected>Centro</option>
+                                <option value="right">Derecha</option>
+                                <option value="left">Izquierda</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Formato de pantalla</label>
+                        <select id="cfgPageNumFormat">
+                            <option value="page_only" selected>Solo número &nbsp;(1)</option>
+                            <option value="page_of_total">N de M &nbsp;(1 de 12)</option>
+                            <option value="dash">Guiones &nbsp;(- 1 -)</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: MÁRGENES -->
+            <div id="tab-margins" class="tab-content hidden-tab">
+
+                <div class="cover-preview-layout">
+                    <div class="cover-controls-col">
+
+                        <!-- Sub-tabs para márgenes por orientación -->
+                        <div style="display:flex; gap:6px; margin-bottom:12px;">
+                            <button type="button" class="btn-mini subtab-margins-btn active" id="btnMarginsVert" style="flex:1; justify-content:center; padding:5px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid var(--border-color); background:var(--primary, #5b8fff); color:#fff; cursor:pointer;">
+                                <i class="fa-solid fa-file"></i> Márgenes Verticales
+                            </button>
+                            <button type="button" class="btn-mini subtab-margins-btn" id="btnMarginsLand" style="flex:1; justify-content:center; padding:5px 8px; font-size:11px; font-weight:600; border-radius:4px; border:1px solid var(--border-color); background:transparent; color:var(--text-muted); cursor:pointer;">
+                                <i class="fa-solid fa-file fa-rotate-90"></i> Márgenes Horizontales
+                            </button>
+                        </div>
+
+                        <!-- Bloque Márgenes Verticales -->
+                        <div id="marginsVerticalControls">
+                            <div class="heading-card" style="border-left-color:#2c6eff;">
+                                <div class="heading-card-label" style="color:#2c6eff;">
+                                    <i class="fa-solid fa-arrows-up-down"></i> Verticales (Superior / Inferior)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Superior</label>
+                                        <input type="number" id="cfgMarginTop" value="3.7" step="0.1" min="1" max="6">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Inferior</label>
+                                        <input type="number" id="cfgMarginBottom" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="heading-card" style="border-left-color:#5b8fff; margin-top:10px;">
+                                <div class="heading-card-label" style="color:#5b8fff;">
+                                    <i class="fa-solid fa-arrows-left-right"></i> Laterales (Izquierda / Derecha)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Izquierda</label>
+                                        <input type="number" id="cfgMarginLeft" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Derecha</label>
+                                        <input type="number" id="cfgMarginRight" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="heading-card" style="border-left-color:#10b981; margin-top:10px;">
+                                <div class="heading-card-label" style="color:#10b981;">
+                                    <i class="fa-solid fa-shield-halved"></i> Áreas Seguras y Separación (Vertical)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Área segura superior</label>
+                                        <input type="number" id="cfgSafeTop" placeholder="Auto" step="0.1" min="1" max="10">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Área segura inferior</label>
+                                        <input type="number" id="cfgSafeBottom" placeholder="Auto" step="0.1" min="1" max="10">
+                                    </div>
+                                </div>
+                                <div class="grid-2" style="margin-top:6px;">
+                                    <div class="input-group">
+                                        <label>Separación encabezado</label>
+                                        <input type="number" id="cfgHeaderGap" value="0.3" step="0.1" min="0" max="3">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Separación pie</label>
+                                        <input type="number" id="cfgFooterGap" value="0.4" step="0.1" min="0" max="3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloque Márgenes Horizontales -->
+                        <div id="marginsHorizontalControls" style="display:none;">
+                            <div class="heading-card" style="border-left-color:#2c6eff;">
+                                <div class="heading-card-label" style="color:#2c6eff;">
+                                    <i class="fa-solid fa-arrows-up-down"></i> Verticales (Superior / Inferior)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Superior (H)</label>
+                                        <input type="number" id="cfgMarginTopLand" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Inferior (H)</label>
+                                        <input type="number" id="cfgMarginBottomLand" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="heading-card" style="border-left-color:#5b8fff; margin-top:10px;">
+                                <div class="heading-card-label" style="color:#5b8fff;">
+                                    <i class="fa-solid fa-arrows-left-right"></i> Laterales (Izquierda / Derecha)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Izquierda (H)</label>
+                                        <input type="number" id="cfgMarginLeftLand" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Derecha (H)</label>
+                                        <input type="number" id="cfgMarginRightLand" value="3.0" step="0.1" min="1" max="6">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="heading-card" style="border-left-color:#10b981; margin-top:10px;">
+                                <div class="heading-card-label" style="color:#10b981;">
+                                    <i class="fa-solid fa-shield-halved"></i> Áreas Seguras y Separación (Horizontal)
+                                    <span class="heading-card-hint">cm</span>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="input-group">
+                                        <label>Área segura superior (H)</label>
+                                        <input type="number" id="cfgSafeTopLand" placeholder="Auto" step="0.1" min="1" max="10">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Área segura inferior (H)</label>
+                                        <input type="number" id="cfgSafeBottomLand" placeholder="Auto" step="0.1" min="1" max="10">
+                                    </div>
+                                </div>
+                                <div class="grid-2" style="margin-top:6px;">
+                                    <div class="input-group">
+                                        <label>Separación encabezado (H)</label>
+                                        <input type="number" id="cfgHeaderGapLand" value="0.3" step="0.1" min="0" max="3">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Separación pie (H)</label>
+                                        <input type="number" id="cfgFooterGapLand" value="0.4" step="0.1" min="0" max="3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Protección contra superposición con encabezados y pies -->
+                        <div class="heading-card" style="border-left-color:#10b981; margin-top:12px;">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; font-weight:600; color:var(--text-color, #e0e0e0); margin:0;">
+                                <input type="checkbox" id="cfgProtectHeaderFooter" checked style="width:16px; height:16px; accent-color:#10b981;">
+                                <span><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> Protección automática de márgenes</span>
+                            </label>
+                            <p style="font-size:10.5px; color:var(--text-muted, #888); margin:4px 0 0 24px; line-height:1.3;">
+                                Ajusta dinámicamente los márgenes superior e inferior si el encabezado o pie institucional sobrepasa el espacio configurado, evitando cualquier superposición con textos o tablas.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT: Margins Preview -->
+                    <div class="cover-preview-col">
+                        <div class="cover-preview-label">Vista Previa</div>
+                        <div class="margins-mini-preview" id="marginsMiniPreview">
+                            <div class="margin-preview-header-img" id="marginPreviewHeader"></div>
+                            <div class="margin-preview-footer-img" id="marginPreviewFooter"></div>
+                            <div class="margin-zone margin-zone-top" id="marginZoneTop"></div>
+                            <div class="margin-zone margin-zone-bottom" id="marginZoneBottom"></div>
+                            <div class="margin-zone margin-zone-left" id="marginZoneLeft"></div>
+                            <div class="margin-zone margin-zone-right" id="marginZoneRight"></div>
+                            <div class="margin-content-zone" id="marginContentZone">
+                                <div class="margin-content-lines">
+                                    <div class="mcl"></div>
+                                    <div class="mcl"></div>
+                                    <div class="mcl"></div>
+                                    <div class="mcl"></div>
+                                    <div class="mcl short"></div>
+                                    <div class="mcl"></div>
+                                    <div class="mcl"></div>
+                                    <div class="mcl short"></div>
+                                </div>
+                            </div>
+                            <span class="margin-label ml-top" id="mlTop">3.7</span>
+                            <span class="margin-label ml-bottom" id="mlBottom">3.0</span>
+                            <span class="margin-label ml-left" id="mlLeft">3.0</span>
+                            <span class="margin-label ml-right" id="mlRight">3.0</span>
+                        </div>
+                        <!-- Estado de márgenes efectivos / protección -->
+                        <div id="marginEffectiveStatus" style="margin-top:12px; font-size:10.5px; line-height:1.5; color:var(--text-muted); background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px 12px; width:100%; max-width:210px;">
+                            <!-- Dinámicamente poblado por JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB: TABLAS -->
+            <div id="tab-tables" class="tab-content hidden-tab">
+
+                <!-- Live Table Preview -->
+                <div class="preview-container">
+                    <div class="heading-card-label" style="color:var(--text-muted);margin-bottom:6px;">
+                        <i class="fa-solid fa-eye"></i> Vista Previa de Tabla
+                    </div>
+                    <div class="table-preview-box">
+                        <table class="preview-table">
+                            <thead>
+                                <tr>
+                                    <th>Columna A</th>
+                                    <th>Columna B</th>
+                                    <th>Columna C</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Dato 1</td>
+                                    <td>Valor</td>
+                                    <td>100</td>
+                                </tr>
+                                <tr>
+                                    <td>Dato 2</td>
+                                    <td>Texto</td>
+                                    <td>250</td>
+                                </tr>
+                                <tr>
+                                    <td>Dato 3</td>
+                                    <td>Info</td>
+                                    <td>75</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Colores de encabezado -->
+                <div class="heading-card" style="border-left-color:#2c6eff;">
+                    <div class="heading-card-label" style="color:#2c6eff;">
+                        <i class="fa-solid fa-table-cells"></i> Fila de Encabezado
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Fondo</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgTableHeaderBg" value="#2c6eff">
+                                <input type="text" id="cfgTableHeaderBgHex" value="#2c6eff" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Texto</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfgTableHeaderText" value="#FFFFFF">
+                                <input type="text" id="cfgTableHeaderTextHex" value="#FFFFFF" class="hex-input"
+                                    maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bordes -->
+                <div class="heading-card" style="border-left-color:#5b8fff;">
+                    <div class="heading-card-label" style="color:#5b8fff;">
+                        <i class="fa-solid fa-border-all"></i> Bordes
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Bordes Verticales</label>
+                            <select id="cfgTableBorderV">
+                                <option value="none">Ninguno</option>
+                                <option value="single" selected>Simple (Fino)</option>
+                                <option value="thick">Grueso</option>
+                                <option value="dashed">Punteado</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Bordes Horizontales</label>
+                            <select id="cfgTableBorderH">
+                                <option value="none">Ninguno</option>
+                                <option value="single" selected>Simple (Fino)</option>
+                                <option value="thick">Grueso</option>
+                                <option value="dashed">Punteado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Color de Bordes Verticales</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgTableBorderVColor" value="#000000">
+                            <input type="text" id="cfgTableBorderVColorHex" value="#000000" class="hex-input"
+                                maxlength="7">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Color de Bordes Horizontales</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgTableBorderHColor" value="#000000">
+                            <input type="text" id="cfgTableBorderHColorHex" value="#000000" class="hex-input"
+                                maxlength="7">
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Color del Contorno (Outline)</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgTableOutlineColor" value="#000000">
+                            <input type="text" id="cfgTableOutlineColorHex" value="#000000" class="hex-input"
+                                maxlength="7">
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Grosor del Contorno (pt)</label>
+                        <input type="number" id="cfgTableOutlineSz" value="4" min="2" max="16" step="2">
+                    </div>
+                </div>
+
+                <!-- Opciones extras -->
+                <div class="heading-card" style="border-left-color:#93b4ff;">
+                    <div class="heading-card-label" style="color:#93b4ff;">
+                        <i class="fa-solid fa-sliders"></i> Opciones Adicionales
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cfgTableZebra" checked>
+                        <label for="cfgTableZebra">Filas Alternas (Zebra)</label>
+                    </div>
+                    <div class="input-group" style="margin-top:8px;">
+                        <label>Color de Filas Alternas</label>
+                        <div class="color-picker-row">
+                            <input type="color" id="cfgTableZebraColor" value="#f1f5f9">
+                            <input type="text" id="cfgTableZebraColorHex" value="#f1f5f9" class="hex-input"
+                                maxlength="7">
+                        </div>
+                    </div>
+                    <div class="checkbox-row" style="margin-top:6px;">
+                        <input type="checkbox" id="cfgTableNumberAlign" checked>
+                        <label for="cfgTableNumberAlign">Alinear Números a la Derecha</label>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="config-footer">
+            <button id="saveConfigBtn" class="btn-primary" style="width:100%;">
+                <i class="fa-solid fa-floppy-disk"></i> Aplicar Cambios
+            </button>
+        </div>
+    </div>
+</div>
+
+    <script>
+        window.DEFAULT_APP_CONFIG = {};
+        window.CURRENT_IMAGES = {};
+    </script>
+    <script>
+window.addEventListener("error", function(e) {
+    console.error("GLOBAL_ERROR:", e.message, "at", e.filename || "inline", "line:", e.lineno, "col:", e.colno);
+});
+</script>
+    <script src="static/js/main_web.js"></script>
+</body>
+
+</html>
